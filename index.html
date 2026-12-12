@@ -120,6 +120,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 
     <section aria-labelledby="s3">
       <h2 class="sec" id="s3">٣. الوصفات المقترحة</h2>
+      <div id="cats" class="chips" style="margin-bottom:12px"></div>
       <div id="results"><p class="muted">ستظهر الوصفات هنا.</p></div>
     </section>
   </main>
@@ -150,6 +151,9 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
   let selected = new Set();
   let recipes = null;
   let authMode = 'in';
+  let scoredAll = [];
+  let category = 'all';
+  const CATEGORIES = [['all', 'الكل'], ['فطور', 'فطور'], ['أطباق رئيسية', 'أطباق رئيسية'], ['شوربات', 'شوربات'], ['حلويات', 'حلويات'], ['سلطات ومشروبات', 'سلطات ومشروبات']];
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -276,19 +280,30 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
   async function loadRecipes() {
     if (recipes) return recipes;
     const { data, error } = await sb.from('recipes')
-      .select('id,title,summary,ingredients,steps,source_name,source_url');
+      .select('id,title,summary,ingredients,steps,source_name,source_url,category');
     if (error) throw error;
     recipes = data || [];
     return recipes;
   }
 
+  function renderCats() {
+    $('#cats').replaceChildren(...CATEGORIES.map(([key, label]) => {
+      const b = el('button', 'chip', label);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(category === key));
+      b.addEventListener('click', () => { category = key; renderCats(); renderResults(scoredAll); });
+      return b;
+    }));
+  }
+
   function renderResults(list) {
     const box = $('#results');
-    if (list.length === 0) {
-      box.replaceChildren(el('p', 'muted', 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى.'));
+    const shown = category === 'all' ? list : list.filter((x) => x.r.category === category);
+    if (shown.length === 0) {
+      box.replaceChildren(el('p', 'muted', 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى أو غيّر التصنيف.'));
       return;
     }
-    box.replaceChildren(...list.map((x) => {
+    box.replaceChildren(...shown.map((x) => {
       const card = el('article', 'result');
       const head = el('header');
       head.append(el('h3', '', x.r.title), el('span', 'pct', x.pct + '%'));
@@ -320,6 +335,8 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       }).filter((x) => x.have.length > 0)
         .sort((a, b) => b.pct - a.pct || b.have.length - a.have.length);
       msg.textContent = scored.length + ' وصفة مقترحة.';
+      scoredAll = scored;
+      renderCats();
       renderResults(scored);
     } catch (err) {
       msg.textContent = 'تعذّر تحميل الوصفات. حاول مرة أخرى.';
