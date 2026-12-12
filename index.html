@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مطبخي - وصفات جزائرية بالذكاء الاصطناعي</title>
+<meta name="description" content="صوّر مكونات مطبخك واكتشف وصفات جزائرية تناسبها.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f5f5f5; --ink: #1f1f1f; --muted: #8a8a8a;
+  --line: #eeeeee; --accent: #ff2442; --accent-ink: #ffffff; --accent-soft: #ffeef1; --warn: #d61f3a;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05); --radius: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212; --surface: #1c1c1c; --surface-2: #262626; --ink: #f2f2f2; --muted: #9a9a9a;
+    --line: #2e2e2e; --accent: #ff4d66; --accent-ink: #ffffff; --accent-soft: #3a1820; --warn: #ff8a9a;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 1.65; padding: 0 16px; direction: rtl; }
+button, input { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: 'Noto Kufi Arabic', sans-serif; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.app { max-width: 480px; margin: 0 auto; padding: 14px 0 60px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.top h1 { font-size: 20px; margin: 0; font-weight: 800; }
+.logout { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.muted { color: var(--muted); font-size: 14px; margin: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.sec { font-size: 17px; margin: 6px 0 10px; font-weight: 800; }
+.photo-box { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
+.photo-box img { max-width: 100%; border-radius: 12px; display: block; margin: 0 auto 10px; max-height: 280px; object-fit: cover; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.file-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.file-label { display: inline-block; background: var(--surface-2); border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
+.file-input { display: none; }
+.msg { color: var(--warn); font-size: 14px; min-height: 1.3em; margin: 10px 0 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.result { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; background: var(--surface); }
+.result header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.result h3 { font-size: 16px; margin: 0; font-weight: 800; }
+.pct { background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.result p { margin: 8px 0 0; font-size: 14px; }
+.result details { margin-top: 10px; }
+.result summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.result ol { padding-inline-start: 20px; margin: 8px 0 0; font-size: 14px; }
+.result li { margin-bottom: 6px; }
+.src { font-size: 12px; color: var(--muted); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); border-radius: 999px; padding: 4px; margin: 14px 0 18px; }
+.seg button { background: none; border: 0; border-radius: 999px; padding: 9px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+input[type="email"], input[type="password"] { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; direction: ltr; text-align: start; }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.err { color: var(--warn); font-size: 14px; min-height: 1.3em; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>مطبخي</h1>
+    <button id="logoutBtn" class="logout" type="button" hidden>تسجيل الخروج</button>
+  </header>
+
+  <!-- شاشة الدخول: تظهر للزائر فقط -->
+  <section id="v-auth" class="card" hidden>
+    <h2 class="sec">أهلاً بك في مطبخي</h2>
+    <p class="muted">سجّل حساباً لتحليل صور مكونات مطبخك.</p>
+    <div class="seg" role="tablist">
+      <button type="button" id="tabIn" role="tab" aria-selected="true" data-mode="in">تسجيل الدخول</button>
+      <button type="button" id="tabUp" role="tab" aria-selected="false" data-mode="up">حساب جديد</button>
+    </div>
+    <form id="authForm">
+      <label><span>البريد الإلكتروني</span>
+        <input name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label><span>كلمة المرور</span>
+        <input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل">
+      </label>
+      <p id="authErr" class="err" role="alert"></p>
+      <button id="authBtn" class="btn" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <!-- التطبيق: يظهر بعد تسجيل الدخول -->
+  <main id="appMain" hidden>
+    <section class="card" aria-labelledby="s1">
+      <h2 class="sec" id="s1">١. صوّر مكونات مطبخك</h2>
+      <div class="photo-box">
+        <img id="preview" alt="" hidden>
+        <div class="file-row">
+          <label class="file-label">📷 التقط صورة
+            <input id="fileCam" class="file-input" type="file" accept="image/*" capture="environment">
+          </label>
+          <label class="file-label">🖼️ من الاستوديو
+            <input id="fileGallery" class="file-input" type="file" accept="image/*">
+          </label>
+        </div>
+        <button id="analyzeBtn" class="btn" type="button" disabled>حلّل الصورة</button>
+      </div>
+      <p id="analyzeMsg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="s2">
+      <h2 class="sec" id="s2">٢. عدّل المكونات</h2>
+      <p class="muted">اضغط على ما هو متوفر عندك. يمكنك الاختيار يدوياً بدون صورة.</p>
+      <div id="chips" class="chips" style="margin-top:10px"></div>
+      <button id="suggestBtn" class="btn" type="button">اقترح وصفات</button>
+      <p id="suggestMsg" class="msg" role="status"></p>
+    </section>
+
+    <section aria-labelledby="s3">
+      <h2 class="sec" id="s3">٣. الوصفات المقترحة</h2>
+      <div id="results"><p class="muted">ستظهر الوصفات هنا.</p></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // المفتاح العام فقط. لا تضع مفتاح service_role هنا أبداً.
+  const SUPABASE_URL = 'https://pqhtnhmliogrupghlzby.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxaHRuaG1saW9ncnVwZ2hsemJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODk3MjMsImV4cCI6MjExMjY2NTcyM30.nT7JAP7jXSre0guaKJHaZGveUa6RfnvdXdajfTKnPKs';
+
+  // يجب أن تطابق هذه القائمة القائمة في دالة identify-ingredients
+  const INGREDIENTS = [
+    'بيض','بطاطس','طماطم','بصل','ثوم','فلفل أحمر','فلفل حار','زيت','دقيق','سميد',
+    'لحم','دجاج','جزر','كوسة','حمص','عدس','أرز','معكرونة','سمك','تمر','سكر',
+    'حليب','زبدة','خبز','جبن','زيتون','بقدونس','كزبرة','كمون','فريك','ليمون'
+  ];
+
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+
+  const $ = (s) => document.querySelector(s);
+  let fileObj = null;
+  let selected = new Set();
+  let recipes = null;
+  let authMode = 'in';
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------- الدخول ----------
+  function setAuthMode(mode) {
+    authMode = mode;
+    $('#tabIn').setAttribute('aria-selected', String(mode === 'in'));
+    $('#tabUp').setAttribute('aria-selected', String(mode === 'up'));
+    $('#authBtn').textContent = mode === 'in' ? 'دخول' : 'إنشاء الحساب';
+    $('#authForm').elements.password.autocomplete = mode === 'in' ? 'current-password' : 'new-password';
+    $('#authErr').textContent = '';
+  }
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.mode)));
+
+  $('#authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const email = f.elements.email.value.trim();
+    const password = f.elements.password.value;
+    const err = $('#authErr');
+    err.textContent = '';
+    $('#authBtn').disabled = true;
+    try {
+      if (authMode === 'in') {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { err.textContent = 'البريد أو كلمة المرور غير صحيحة.'; return; }
+      } else {
+        const { data, error } = await sb.auth.signUp({ email, password });
+        if (error) { err.textContent = 'تعذّر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.'; return; }
+        if (!data.session) { err.textContent = 'أرسلنا رابط التأكيد إلى بريدك. افتحه ثم عد لتسجيل الدخول.'; return; }
+      }
+      f.reset();
+      await refresh();
+    } finally {
+      $('#authBtn').disabled = false;
+    }
+  });
+
+  $('#logoutBtn').addEventListener('click', async () => {
+    await sb.auth.signOut();
+    await refresh();
+  });
+
+  async function refresh() {
+    const { data } = await sb.auth.getSession();
+    const logged = !!(data && data.session);
+    $('#v-auth').hidden = logged;
+    $('#appMain').hidden = !logged;
+    $('#logoutBtn').hidden = !logged;
+  }
+
+  // ---------- الصورة ----------
+  async function toJpegBase64(file) {
+    const img = await createImageBitmap(file);
+    const max = 1024;
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+  }
+
+  function onFileChosen(e) {
+    fileObj = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+    const pv = $('#preview');
+    if (fileObj) {
+      pv.src = URL.createObjectURL(fileObj);
+      pv.hidden = false;
+    } else {
+      pv.hidden = true;
+    }
+    $('#analyzeBtn').disabled = !fileObj;
+    $('#analyzeMsg').textContent = '';
+  }
+  $('#fileCam').addEventListener('change', onFileChosen);
+  $('#fileGallery').addEventListener('change', onFileChosen);
+
+  $('#analyzeBtn').addEventListener('click', async () => {
+    if (!fileObj) return;
+    const msg = $('#analyzeMsg');
+    const btn = $('#analyzeBtn');
+    btn.disabled = true;
+    msg.textContent = 'جارٍ تحليل الصورة...';
+    try {
+      const image = await toJpegBase64(fileObj);
+      const { data, error } = await sb.functions.invoke('identify-ingredients', {
+        body: { image: image, mime: 'image/jpeg' }
+      });
+      if (error || !data) throw error || new Error('empty');
+      const found = data.ingredients || [];
+      selected = new Set(found);
+      renderChips();
+      msg.textContent = found.length
+        ? 'تم التعرف على ' + found.length + ' مكوّنات. عدّلها إن لزم ثم اقترح الوصفات.'
+        : 'لم نتعرف على مكونات واضحة. اختر يدوياً.';
+    } catch (err) {
+      msg.textContent = 'تعذّر تحليل الصورة. جرّب صورة أوضح، أو اختر المكونات يدوياً.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- المكونات ----------
+  function renderChips() {
+    $('#chips').replaceChildren(...INGREDIENTS.map((name) => {
+      const b = el('button', 'chip', name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(selected.has(name)));
+      b.addEventListener('click', () => {
+        if (selected.has(name)) selected.delete(name); else selected.add(name);
+        renderChips();
+      });
+      return b;
+    }));
+  }
+
+  // ---------- الاقتراح ----------
+  async function loadRecipes() {
+    if (recipes) return recipes;
+    const { data, error } = await sb.from('recipes')
+      .select('id,title,summary,ingredients,steps,source_name,source_url');
+    if (error) throw error;
+    recipes = data || [];
+    return recipes;
+  }
+
+  function renderResults(list) {
+    const box = $('#results');
+    if (list.length === 0) {
+      box.replaceChildren(el('p', 'muted', 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى.'));
+      return;
+    }
+    box.replaceChildren(...list.map((x) => {
+      const card = el('article', 'result');
+      const head = el('header');
+      head.append(el('h3', '', x.r.title), el('span', 'pct', x.pct + '%'));
+      card.append(head);
+      if (x.r.summary) card.append(el('p', '', x.r.summary));
+      card.append(el('p', '', 'عندك: ' + (x.have.join('، ') || '—')));
+      if (x.missing.length) card.append(el('p', 'muted', 'ينقصك: ' + x.missing.join('، ')));
+      const det = el('details');
+      det.append(el('summary', '', 'طريقة التحضير'));
+      const ol = el('ol');
+      (x.r.steps || []).forEach((s) => ol.append(el('li', '', s)));
+      det.append(ol);
+      card.append(det);
+      card.append(el('p', 'src', 'المصدر: ' + (x.r.source_name || 'مطبخي')));
+      return card;
+    }));
+  }
+
+  $('#suggestBtn').addEventListener('click', async () => {
+    const msg = $('#suggestMsg');
+    if (selected.size === 0) { msg.textContent = 'اختر مكوناً واحداً على الأقل.'; return; }
+    msg.textContent = 'جارٍ البحث...';
+    try {
+      const all = await loadRecipes();
+      const scored = all.map((r) => {
+        const have = r.ingredients.filter((i) => selected.has(i));
+        const missing = r.ingredients.filter((i) => !selected.has(i));
+        return { r: r, have: have, missing: missing, pct: Math.round((have.length / r.ingredients.length) * 100) };
+      }).filter((x) => x.have.length > 0)
+        .sort((a, b) => b.pct - a.pct || b.have.length - a.have.length);
+      msg.textContent = scored.length + ' وصفة مقترحة.';
+      renderResults(scored);
+    } catch (err) {
+      msg.textContent = 'تعذّر تحميل الوصفات. حاول مرة أخرى.';
+    }
+  });
+
+  sb.auth.onAuthStateChange(() => { refresh(); });
+
+  setAuthMode('in');
+  renderChips();
+  refresh();
+})();
+</script>
+</body>
+</html>
