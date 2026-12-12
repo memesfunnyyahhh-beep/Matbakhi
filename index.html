@@ -12,75 +12,272 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #ffffff; --surface: #ffffff; --surface-2: #f5f5f5; --ink: #1f1f1f; --muted: #8a8a8a;
-  --line: #eeeeee; --accent: #ff2442; --accent-ink: #ffffff; --accent-soft: #ffeef1; --warn: #d61f3a;
-  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05); --radius: 16px;
+  --bg: #fbf7f4;
+  --surface: #ffffff;
+  --surface-2: #f5efe9;
+  --ink: #231f1d;
+  --muted: #7d7470;
+  --line: #ede5de;
+  --accent: #ff2442;
+  --accent-2: #ff7a45;
+  --accent-ink: #ffffff;
+  --accent-soft: #fff0f2;
+  --warn: #d61f3a;
+  --grad: linear-gradient(135deg, #ff2442 0%, #ff7a45 100%);
+  --shadow-sm: 0 1px 2px rgba(35, 31, 29, .05);
+  --shadow: 0 10px 30px -14px rgba(35, 31, 29, .22);
+  --radius: 22px;
+  --radius-sm: 14px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121212; --surface: #1c1c1c; --surface-2: #262626; --ink: #f2f2f2; --muted: #9a9a9a;
-    --line: #2e2e2e; --accent: #ff4d66; --accent-ink: #ffffff; --accent-soft: #3a1820; --warn: #ff8a9a;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.25); color-scheme: dark;
+    --bg: #100d0c;
+    --surface: #1b1615;
+    --surface-2: #251e1c;
+    --ink: #f5efeb;
+    --muted: #a39892;
+    --line: #2f2724;
+    --accent: #ff4d66;
+    --accent-2: #ff8a5c;
+    --accent-ink: #ffffff;
+    --accent-soft: #3a1820;
+    --warn: #ff8a9a;
+    --grad: linear-gradient(135deg, #ff4d66 0%, #ff8a5c 100%);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow: 0 10px 30px -14px rgba(0, 0, 0, .6);
+    color-scheme: dark;
   }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; font-size: 15px; line-height: 1.65; padding: 0 16px; direction: rtl; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 85% -160px, rgba(255, 122, 69, .16), transparent 70%),
+    radial-gradient(700px 380px at -10% -120px, rgba(255, 36, 66, .12), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
 button, input { font: inherit; color: inherit; }
-h1, h2, h3 { font-family: 'Noto Kufi Arabic', sans-serif; }
+button { transition: transform .15s ease, background-color .2s ease, box-shadow .2s ease, border-color .2s ease; }
+button:active { transform: scale(.98); }
+h1, h2, h3 { font-family: 'Noto Kufi Arabic', sans-serif; margin: 0; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
-.app { max-width: 480px; margin: 0 auto; padding: 14px 0 60px; }
-.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.top h1 { font-size: 20px; margin: 0; font-weight: 800; }
-.logout { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+
+.app { max-width: 520px; margin: 0 auto; padding: 0 16px 72px; }
+
+/* شريط علوي */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  margin: 0 -16px 18px; padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--grad); color: #fff;
+  display: grid; place-items: center; font-size: 20px;
+  box-shadow: 0 6px 16px -6px var(--accent);
+}
+.brand h1 { font-size: 19px; font-weight: 800; }
+.logout {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.logout:hover { border-color: var(--accent); color: var(--accent); }
+
+/* بطاقات */
+.card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
 .muted { color: var(--muted); font-size: 14px; margin: 0; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
-.sec { font-size: 17px; margin: 6px 0 10px; font-weight: 800; }
-.photo-box { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 14px; text-align: center; }
-.photo-box img { max-width: 100%; border-radius: 12px; display: block; margin: 0 auto 10px; max-height: 280px; object-fit: cover; }
-.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 16px; margin-top: 10px; }
-.btn:disabled { opacity: .5; cursor: default; }
-.btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
-.file-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.file-label { display: inline-block; background: var(--surface-2); border-radius: 999px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
+.sec { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; margin: 4px 0 12px; }
+.num {
+  width: 28px; height: 28px; flex: none; border-radius: 10px;
+  background: var(--grad); color: #fff; font-size: 13px; font-weight: 700;
+  display: grid; place-items: center; box-shadow: 0 6px 14px -6px var(--accent);
+}
+
+/* الترحيب */
+.hero {
+  position: relative; overflow: hidden;
+  border-radius: 28px; padding: 24px 22px; margin-bottom: 16px;
+  background: var(--grad); color: #fff;
+  box-shadow: 0 18px 40px -18px var(--accent);
+}
+.hero::before, .hero::after {
+  content: ''; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .14);
+}
+.hero::before { width: 180px; height: 180px; top: -70px; inset-inline-start: -50px; }
+.hero::after { width: 120px; height: 120px; bottom: -60px; inset-inline-end: -30px; }
+.hero h2 { font-size: 22px; font-weight: 800; position: relative; }
+.hero p { margin: 6px 0 0; font-size: 14px; opacity: .92; position: relative; max-width: 34ch; }
+
+/* التقاط الصورة */
+.drop {
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: var(--radius-sm); padding: 18px; text-align: center;
+  background: var(--surface-2);
+}
+.drop img {
+  max-width: 100%; border-radius: var(--radius-sm); display: block;
+  margin: 0 auto 14px; max-height: 280px; object-fit: cover;
+  box-shadow: var(--shadow);
+}
+.drop-icon { font-size: 34px; line-height: 1; margin-bottom: 6px; }
+.drop-hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.file-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.file-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 10px 16px; cursor: pointer; font-weight: 600; font-size: 14px; box-shadow: var(--shadow-sm);
+}
+.file-label:hover { border-color: var(--accent); }
 .file-input { display: none; }
-.msg { color: var(--warn); font-size: 14px; min-height: 1.3em; margin: 10px 0 0; }
+
+/* الأزرار */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 12px;
+  background: var(--grad); color: var(--accent-ink);
+  border: 0; border-radius: 16px; padding: 14px 18px;
+  font-weight: 700; font-size: 16px; cursor: pointer;
+  box-shadow: 0 12px 24px -14px var(--accent);
+}
+.btn:hover { box-shadow: 0 16px 28px -14px var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.btn.ghost {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm); font-size: 14px; padding: 9px 14px; width: auto; margin-top: 0;
+}
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+.msg { color: var(--muted); font-size: 14px; min-height: 1.4em; margin: 12px 0 0; }
+.msg.warn { color: var(--warn); }
+
+/* الشرائح */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
-.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.result { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; background: var(--surface); }
+.chip {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.chip:hover { border-color: var(--accent); transform: translateY(-1px); }
+.chip[aria-pressed="true"] {
+  background: var(--grad); color: var(--accent-ink); border-color: transparent;
+  box-shadow: 0 8px 16px -8px var(--accent);
+}
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs .chip { flex: none; }
+
+/* نتائج الوصفات */
+.result {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
+  box-shadow: var(--shadow); animation: rise .4s ease both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .result header { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
-.result h3 { font-size: 16px; margin: 0; font-weight: 800; }
-.pct { background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
-.result p { margin: 8px 0 0; font-size: 14px; }
-.result details { margin-top: 10px; }
-.result summary { cursor: pointer; font-weight: 700; color: var(--accent); }
-.result ol { padding-inline-start: 20px; margin: 8px 0 0; font-size: 14px; }
-.result li { margin-bottom: 6px; }
+.result h3 { font-size: 17px; font-weight: 800; line-height: 1.4; }
+.pct {
+  background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px;
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.tag {
+  background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600;
+  padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+}
+.fav-btn {
+  background: var(--surface-2); border: 0; width: 36px; height: 36px; border-radius: 50%;
+  font-size: 18px; line-height: 1; color: var(--accent); cursor: pointer; flex: none;
+  display: grid; place-items: center;
+}
+.fav-btn:hover { transform: scale(1.08); }
+.bar { height: 6px; border-radius: 999px; background: var(--surface-2); margin-top: 12px; overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: 999px; background: var(--grad); }
+.result p { margin: 10px 0 0; font-size: 14px; }
+.result details { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.result summary { cursor: pointer; font-weight: 700; color: var(--accent); list-style: none; }
+.result summary::-webkit-details-marker { display: none; }
+.result summary::after { content: '⌄'; margin-inline-start: 6px; display: inline-block; transition: transform .2s; }
+.result details[open] summary::after { transform: rotate(180deg); }
+.result ol { list-style: none; padding: 0; margin: 10px 0 0; counter-reset: s; }
+.result li {
+  counter-increment: s; position: relative; padding: 0 30px 10px 0; font-size: 14px;
+}
+.result li::before {
+  content: counter(s); position: absolute; inset-inline-start: 0; top: 1px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 12px; font-weight: 700; display: grid; place-items: center;
+}
 .src { font-size: 12px; color: var(--muted); }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); border-radius: 999px; padding: 4px; margin: 14px 0 18px; }
-.seg button { background: none; border: 0; border-radius: 999px; padding: 9px; cursor: pointer; font-weight: 600; color: var(--muted); }
-.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
-input[type="email"], input[type="password"], input[type="text"] { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; direction: ltr; text-align: start; }
-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-.err { color: var(--warn); font-size: 14px; min-height: 1.3em; margin: 8px 0 0; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.actions .btn { width: auto; margin-top: 0; font-size: 14px; padding: 8px 14px; }
-.fav-btn { background: none; border: 0; font-size: 22px; line-height: 1; color: var(--accent); cursor: pointer; padding: 0 2px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+/* المصادقة */
+.auth-head { text-align: center; margin-bottom: 18px; }
+.auth-head .logo { margin: 0 auto 12px; width: 56px; height: 56px; border-radius: 18px; font-size: 28px; }
+.auth-head h2 { font-size: 21px; font-weight: 800; }
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  background: var(--surface-2); border-radius: 999px; padding: 5px; margin: 16px 0 18px;
+}
+.seg button {
+  background: none; border: 0; border-radius: 999px; padding: 9px; cursor: pointer;
+  font-weight: 600; color: var(--muted);
+}
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 14px; }
+input[type="email"], input[type="password"], input[type="text"] {
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 13px 15px; width: 100%; direction: ltr; text-align: start; font-size: 15px;
+}
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.err { color: var(--warn); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+
+.empty { text-align: center; padding: 22px 8px; color: var(--muted); font-size: 14px; }
+.empty .big { font-size: 34px; margin-bottom: 6px; }
+
+/* قائمة التسوق */
+.shop-chip { background: var(--surface-2); box-shadow: none; }
+.shop-chip:hover { border-color: var(--accent); }
+
+@media (min-width: 560px) {
+  .app { padding-top: 0; }
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top">
-    <h1>مطبخي</h1>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🍲</span>
+      <h1>مطبخي</h1>
+    </div>
     <button id="logoutBtn" class="logout" type="button" hidden>تسجيل الخروج</button>
   </header>
 
   <!-- شاشة الدخول: تظهر للزائر فقط -->
   <section id="v-auth" class="card" hidden>
-    <h2 class="sec">أهلاً بك في مطبخي</h2>
-    <p class="muted">سجّل حساباً لتحليل صور مكونات مطبخك.</p>
+    <div class="auth-head">
+      <span class="logo" aria-hidden="true">🍲</span>
+      <h2>أهلاً بك في مطبخي</h2>
+      <p class="muted">سجّل حساباً لتحليل صور مكونات مطبخك.</p>
+    </div>
     <div class="seg" role="tablist">
       <button type="button" id="tabIn" role="tab" aria-selected="true" data-mode="in">تسجيل الدخول</button>
       <button type="button" id="tabUp" role="tab" aria-selected="false" data-mode="up">حساب جديد</button>
@@ -99,10 +296,17 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 
   <!-- التطبيق: يظهر بعد تسجيل الدخول -->
   <main id="appMain" hidden>
+    <section class="hero" aria-label="ترحيب">
+      <h2>ماذا في مطبخك اليوم؟</h2>
+      <p>صوّر ما لديك أو اختره من القائمة، وسنقترح عليك أطباقاً جزائرية تناسبه.</p>
+    </section>
+
     <section class="card" aria-labelledby="s1">
-      <h2 class="sec" id="s1">١. صوّر مكونات مطبخك</h2>
-      <div class="photo-box">
+      <h2 class="sec" id="s1"><span class="num">1</span> صوّر مكونات مطبخك</h2>
+      <div class="drop">
         <img id="preview" alt="" hidden>
+        <div class="drop-icon" aria-hidden="true">📸</div>
+        <p class="drop-hint">التقط صورة واضحة للمكونات، أو اختر صورة من هاتفك.</p>
         <div class="file-row">
           <label class="file-label">📷 التقط صورة
             <input id="fileCam" class="file-input" type="file" accept="image/*" capture="environment">
@@ -111,27 +315,27 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
             <input id="fileGallery" class="file-input" type="file" accept="image/*">
           </label>
         </div>
-        <button id="analyzeBtn" class="btn" type="button" disabled>حلّل الصورة</button>
       </div>
+      <button id="analyzeBtn" class="btn" type="button" disabled>✨ حلّل الصورة</button>
       <p id="analyzeMsg" class="msg" role="status"></p>
     </section>
 
     <section class="card" aria-labelledby="s2">
-      <h2 class="sec" id="s2">٢. عدّل المكونات</h2>
+      <h2 class="sec" id="s2"><span class="num">2</span> عدّل المكونات</h2>
       <p class="muted">اضغط على ما هو متوفر عندك. يمكنك الاختيار يدوياً بدون صورة.</p>
-      <div id="chips" class="chips" style="margin-top:10px"></div>
+      <div id="chips" class="chips" style="margin-top:14px"></div>
       <button id="suggestBtn" class="btn" type="button">اقترح وصفات</button>
       <p id="suggestMsg" class="msg" role="status"></p>
     </section>
 
     <section aria-labelledby="s3">
-      <h2 class="sec" id="s3">٣. الوصفات المقترحة</h2>
-      <div id="cats" class="chips" style="margin-bottom:12px"></div>
-      <div id="results"><p class="muted">ستظهر الوصفات هنا.</p></div>
+      <h2 class="sec" id="s3"><span class="num">3</span> الوصفات المقترحة</h2>
+      <div id="cats" class="tabs"></div>
+      <div id="results"><div class="empty"><div class="big">🥘</div>ستظهر الوصفات هنا بعد اختيار المكونات.</div></div>
     </section>
 
     <section class="card" aria-labelledby="s4">
-      <h2 class="sec" id="s4">قائمة التسوق</h2>
+      <h2 class="sec" id="s4"><span class="num">🛒</span> قائمة التسوق</h2>
       <div id="shopping"></div>
       <button id="clearShop" class="btn ghost" type="button" hidden>إفراغ القائمة</button>
     </section>
@@ -257,6 +461,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
     const msg = $('#analyzeMsg');
     const btn = $('#analyzeBtn');
     btn.disabled = true;
+    msg.className = 'msg';
     msg.textContent = 'جارٍ تحليل الصورة...';
     try {
       const image = await toJpegBase64(fileObj);
@@ -273,6 +478,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
     } catch (err) {
       let code = '';
       try { code = (await err.context.json()).error || ''; } catch (e) { /* لا يوجد نص خطأ */ }
+      msg.className = 'msg warn';
       msg.textContent = code === 'daily_limit'
         ? 'وصلت إلى الحد اليومي للتحليل. حاول غداً، أو اختر المكونات يدوياً.'
         : code === 'unauthorized'
@@ -327,9 +533,12 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       items = category === 'all' ? list : list.filter((x) => x.r.category === category);
     }
     if (items.length === 0) {
-      box.replaceChildren(el('p', 'muted', category === 'fav'
-        ? 'لا توجد وصفات في المفضلة بعد. اضغط ♡ على أي وصفة لحفظها.'
-        : 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى أو غيّر التصنيف.'));
+      const empty = el('div', 'empty');
+      empty.append(el('div', 'big', category === 'fav' ? '♡' : '🍽️'),
+        document.createTextNode(category === 'fav'
+          ? 'لا توجد وصفات في المفضلة بعد. اضغط ♡ على أي وصفة لحفظها.'
+          : 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى أو غيّر التصنيف.'));
+      box.replaceChildren(empty);
       return;
     }
     box.replaceChildren(...items.map((x) => {
@@ -340,9 +549,19 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       fav.type = 'button';
       fav.setAttribute('aria-label', isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة');
       fav.addEventListener('click', () => toggleFav(x.r.id));
-      const badge = x.pct === null ? el('span', 'src', x.r.category || '') : el('span', 'pct', x.pct + '%');
-      head.append(el('h3', '', x.r.title), badge, fav);
+      const badge = x.pct === null ? el('span', 'tag', x.r.category || '') : el('span', 'pct', x.pct + '%');
+      const title = el('div');
+      title.append(el('h3', '', x.r.title));
+      title.append(badge);
+      head.append(title, fav);
       card.append(head);
+      if (x.pct !== null) {
+        const bar = el('div', 'bar');
+        const fill = el('span');
+        fill.style.width = x.pct + '%';
+        bar.append(fill);
+        card.append(bar);
+      }
       if (x.r.summary) card.append(el('p', '', x.r.summary));
       card.append(el('p', '', 'عندك: ' + (x.have.join('، ') || '—')));
       if (x.missing.length) card.append(el('p', 'muted', 'ينقصك: ' + x.missing.join('، ')));
@@ -355,12 +574,12 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       card.append(el('p', 'src', 'المصدر: ' + (x.r.source_name || 'مطبخي')));
       const actions = el('div', 'actions');
       if (x.missing.length) {
-        const add = el('button', 'btn ghost', 'أضف الناقص إلى قائمة التسوق');
+        const add = el('button', 'btn ghost', '🛒 أضف الناقص للتسوق');
         add.type = 'button';
         add.addEventListener('click', () => addToShopping(x.missing));
         actions.append(add);
       }
-      const share = el('button', 'btn ghost', 'مشاركة');
+      const share = el('button', 'btn ghost', '↗ مشاركة');
       share.type = 'button';
       share.addEventListener('click', () => shareRecipe(x.r));
       actions.append(share);
@@ -371,7 +590,8 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 
   $('#suggestBtn').addEventListener('click', async () => {
     const msg = $('#suggestMsg');
-    if (selected.size === 0) { msg.textContent = 'اختر مكوناً واحداً على الأقل.'; return; }
+    if (selected.size === 0) { msg.className = 'msg warn'; msg.textContent = 'اختر مكوناً واحداً على الأقل.'; return; }
+    msg.className = 'msg';
     msg.textContent = 'جارٍ البحث...';
     try {
       const all = await loadRecipes();
@@ -386,6 +606,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       renderCats();
       renderResults(scored);
     } catch (err) {
+      msg.className = 'msg warn';
       msg.textContent = 'تعذّر تحميل الوصفات. حاول مرة أخرى.';
     }
   });
@@ -415,6 +636,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
         favIds.add(id);
       }
     } catch (e) {
+      $('#suggestMsg').className = 'msg warn';
       $('#suggestMsg').textContent = 'تعذّر تحديث المفضلة. حاول مرة أخرى.';
       return;
     }
@@ -442,7 +664,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
     }
     const wrap = el('div', 'chips');
     list.forEach((name) => {
-      const b = el('button', 'chip', name + ' ✕');
+      const b = el('button', 'chip shop-chip', name + ' ✕');
       b.type = 'button';
       b.setAttribute('aria-label', 'حذف ' + name);
       b.addEventListener('click', () => { setShop(getShop().filter((n) => n !== name)); renderShopping(); });
@@ -458,6 +680,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
     try {
       if (navigator.share) { await navigator.share({ title: r.title, text: text }); return; }
       await navigator.clipboard.writeText(text);
+      $('#suggestMsg').className = 'msg';
       $('#suggestMsg').textContent = 'تم نسخ الوصفة.';
     } catch (e) { /* ألغى المستخدم المشاركة أو لا يوجد دعم للنسخ */ }
   }
