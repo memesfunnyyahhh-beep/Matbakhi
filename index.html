@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>مطبخي - وصفات جزائرية بالذكاء الاصطناعي</title>
 <meta name="description" content="صوّر مكونات مطبخك واكتشف وصفات جزائرية تناسبها.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ff2442">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -62,6 +65,9 @@ label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; color: var(-
 input[type="email"], input[type="password"], input[type="text"] { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; width: 100%; direction: ltr; text-align: start; }
 input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .err { color: var(--warn); font-size: 14px; min-height: 1.3em; margin: 8px 0 0; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.actions .btn { width: auto; margin-top: 0; font-size: 14px; padding: 8px 14px; }
+.fav-btn { background: none; border: 0; font-size: 22px; line-height: 1; color: var(--accent); cursor: pointer; padding: 0 2px; }
 </style>
 </head>
 <body>
@@ -123,6 +129,12 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       <div id="cats" class="chips" style="margin-bottom:12px"></div>
       <div id="results"><p class="muted">ستظهر الوصفات هنا.</p></div>
     </section>
+
+    <section class="card" aria-labelledby="s4">
+      <h2 class="sec" id="s4">قائمة التسوق</h2>
+      <div id="shopping"></div>
+      <button id="clearShop" class="btn ghost" type="button" hidden>إفراغ القائمة</button>
+    </section>
   </main>
 </div>
 
@@ -153,7 +165,8 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
   let authMode = 'in';
   let scoredAll = [];
   let category = 'all';
-  const CATEGORIES = [['all', 'الكل'], ['فطور', 'فطور'], ['أطباق رئيسية', 'أطباق رئيسية'], ['شوربات', 'شوربات'], ['حلويات', 'حلويات'], ['سلطات ومشروبات', 'سلطات ومشروبات']];
+  const CATEGORIES = [['all', 'الكل'], ['fav', '♥ المفضلة'], ['فطور', 'فطور'], ['أطباق رئيسية', 'أطباق رئيسية'], ['شوربات', 'شوربات'], ['حلويات', 'حلويات'], ['سلطات ومشروبات', 'سلطات ومشروبات']];
+  let favIds = new Set();
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -208,6 +221,8 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
     $('#v-auth').hidden = logged;
     $('#appMain').hidden = !logged;
     $('#logoutBtn').hidden = !logged;
+    if (logged) await loadFavs();
+    else favIds = new Set();
   }
 
   // ---------- الصورة ----------
@@ -256,7 +271,13 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
         ? 'تم التعرف على ' + found.length + ' مكوّنات. عدّلها إن لزم ثم اقترح الوصفات.'
         : 'لم نتعرف على مكونات واضحة. اختر يدوياً.';
     } catch (err) {
-      msg.textContent = 'تعذّر تحليل الصورة. جرّب صورة أوضح، أو اختر المكونات يدوياً.';
+      let code = '';
+      try { code = (await err.context.json()).error || ''; } catch (e) { /* لا يوجد نص خطأ */ }
+      msg.textContent = code === 'daily_limit'
+        ? 'وصلت إلى الحد اليومي للتحليل. حاول غداً، أو اختر المكونات يدوياً.'
+        : code === 'unauthorized'
+          ? 'انتهت الجلسة. سجّل الدخول من جديد.'
+          : 'تعذّر تحليل الصورة. جرّب صورة أوضح، أو اختر المكونات يدوياً.';
     } finally {
       btn.disabled = false;
     }
@@ -298,15 +319,29 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
 
   function renderResults(list) {
     const box = $('#results');
-    const shown = category === 'all' ? list : list.filter((x) => x.r.category === category);
-    if (shown.length === 0) {
-      box.replaceChildren(el('p', 'muted', 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى أو غيّر التصنيف.'));
+    let items;
+    if (category === 'fav') {
+      items = (recipes || []).filter((r) => favIds.has(r.id))
+        .map((r) => ({ r: r, have: [], missing: r.ingredients, pct: null }));
+    } else {
+      items = category === 'all' ? list : list.filter((x) => x.r.category === category);
+    }
+    if (items.length === 0) {
+      box.replaceChildren(el('p', 'muted', category === 'fav'
+        ? 'لا توجد وصفات في المفضلة بعد. اضغط ♡ على أي وصفة لحفظها.'
+        : 'لا توجد وصفات تطابق اختيارك. أضف مكونات أخرى أو غيّر التصنيف.'));
       return;
     }
-    box.replaceChildren(...shown.map((x) => {
+    box.replaceChildren(...items.map((x) => {
       const card = el('article', 'result');
       const head = el('header');
-      head.append(el('h3', '', x.r.title), el('span', 'pct', x.pct + '%'));
+      const isFav = favIds.has(x.r.id);
+      const fav = el('button', 'fav-btn', isFav ? '♥' : '♡');
+      fav.type = 'button';
+      fav.setAttribute('aria-label', isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة');
+      fav.addEventListener('click', () => toggleFav(x.r.id));
+      const badge = x.pct === null ? el('span', 'src', x.r.category || '') : el('span', 'pct', x.pct + '%');
+      head.append(el('h3', '', x.r.title), badge, fav);
       card.append(head);
       if (x.r.summary) card.append(el('p', '', x.r.summary));
       card.append(el('p', '', 'عندك: ' + (x.have.join('، ') || '—')));
@@ -318,6 +353,18 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
       det.append(ol);
       card.append(det);
       card.append(el('p', 'src', 'المصدر: ' + (x.r.source_name || 'مطبخي')));
+      const actions = el('div', 'actions');
+      if (x.missing.length) {
+        const add = el('button', 'btn ghost', 'أضف الناقص إلى قائمة التسوق');
+        add.type = 'button';
+        add.addEventListener('click', () => addToShopping(x.missing));
+        actions.append(add);
+      }
+      const share = el('button', 'btn ghost', 'مشاركة');
+      share.type = 'button';
+      share.addEventListener('click', () => shareRecipe(x.r));
+      actions.append(share);
+      card.append(actions);
       return card;
     }));
   }
@@ -343,10 +390,84 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px 
     }
   });
 
+  // ---------- المفضلة ----------
+  async function loadFavs() {
+    try {
+      await loadRecipes();
+      const { data, error } = await sb.from('favorites').select('recipe_id');
+      if (error) throw error;
+      favIds = new Set((data || []).map((r) => r.recipe_id));
+    } catch (e) {
+      favIds = new Set();
+    }
+  }
+
+  async function toggleFav(id) {
+    try {
+      if (favIds.has(id)) {
+        const { error } = await sb.from('favorites').delete().eq('recipe_id', id);
+        if (error) throw error;
+        favIds.delete(id);
+      } else {
+        const { data: u } = await sb.auth.getUser();
+        const { error } = await sb.from('favorites').insert({ user_id: u.user.id, recipe_id: id });
+        if (error) throw error;
+        favIds.add(id);
+      }
+    } catch (e) {
+      $('#suggestMsg').textContent = 'تعذّر تحديث المفضلة. حاول مرة أخرى.';
+      return;
+    }
+    renderResults(scoredAll);
+  }
+
+  // ---------- قائمة التسوق (محفوظة في هذا المتصفح) ----------
+  const SHOP_KEY = 'matbakhi-shopping';
+  function getShop() {
+    try { return JSON.parse(localStorage.getItem(SHOP_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function setShop(list) {
+    try { localStorage.setItem(SHOP_KEY, JSON.stringify(list)); } catch (e) { /* التخزين غير متاح */ }
+  }
+  function addToShopping(items) {
+    setShop([...new Set([...getShop(), ...items])]);
+    renderShopping();
+  }
+  function renderShopping() {
+    const list = getShop();
+    $('#clearShop').hidden = list.length === 0;
+    if (list.length === 0) {
+      $('#shopping').replaceChildren(el('p', 'muted', 'قائمة التسوق فارغة. أضف المكونات الناقصة من أي وصفة.'));
+      return;
+    }
+    const wrap = el('div', 'chips');
+    list.forEach((name) => {
+      const b = el('button', 'chip', name + ' ✕');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'حذف ' + name);
+      b.addEventListener('click', () => { setShop(getShop().filter((n) => n !== name)); renderShopping(); });
+      wrap.append(b);
+    });
+    $('#shopping').replaceChildren(wrap);
+  }
+  $('#clearShop').addEventListener('click', () => { setShop([]); renderShopping(); });
+
+  // ---------- مشاركة ----------
+  async function shareRecipe(r) {
+    const text = r.title + (r.summary ? ' - ' + r.summary : '') + '\n' + location.href;
+    try {
+      if (navigator.share) { await navigator.share({ title: r.title, text: text }); return; }
+      await navigator.clipboard.writeText(text);
+      $('#suggestMsg').textContent = 'تم نسخ الوصفة.';
+    } catch (e) { /* ألغى المستخدم المشاركة أو لا يوجد دعم للنسخ */ }
+  }
+
   sb.auth.onAuthStateChange(() => { refresh(); });
 
   setAuthMode('in');
   renderChips();
+  renderCats();
+  renderShopping();
   refresh();
 })();
 </script>
